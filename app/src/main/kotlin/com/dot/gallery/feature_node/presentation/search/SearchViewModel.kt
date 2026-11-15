@@ -131,6 +131,8 @@ class SearchViewModel @Inject constructor(
     private val context: Context
 ) : ViewModel() {
 
+    private val tagIndex = TagIndex()
+
     val isModelAvailable: StateFlow<Boolean> = modelManager.status(ModelGroup.SEARCH)
         .map { it == ModelStatus.READY }
         .stateIn(
@@ -902,6 +904,12 @@ class SearchViewModel @Inject constructor(
                 results.mergeWithHighestScore(
                     filteredMedia.map { 1f to it }
                 )
+            }
+            // Tags from tags.tsv files in album folders: every term must be in the
+            // file name or the tags.
+            val tsvMatches = tagIndex.match(query, allMedia, { it.path }, { it.label })
+            if (tsvMatches.isNotEmpty()) {
+                results.mergeWithHighestScore(tsvMatches.map { 1f to it })
             }
             // Server tags synced into Room (e.g. Immich tags) act as metadata matches.
             val tagMediaIds = cloudRepository.findTagMediaIds(query).toHashSet()

@@ -271,6 +271,8 @@ android {
             buildConfigField("Boolean", "SMB_ENABLED", "$includeSmb")
             buildConfigField("Boolean", "NFS_ENABLED", "$includeNfs")
             buildConfigField("Boolean", "ALLOW_INSECURE_TLS", "true")
+            // Stevey's fork: sign local staging builds with this PC's debug key.
+            signingConfig = signingConfigs.getByName("debug")
         }
         create("gplay") {
             initWith(getByName("release"))
